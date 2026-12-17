@@ -1,22 +1,14 @@
-# .NET build output
-**/bin/
-**/obj/
-.vs/
-*.user
-*.suo
-
-# Local secrets and environment files
+# Sensitive configuration
+appsettings.Development.json
 .env
 .env.*
-!.env.example
 secrets.json
-appsettings.Local.json
+*.pem
+*.key
 
-# Logs and temporary files
-*.log
-*.tmp
-*.bak
-
-# IDE / OS files
-.DS_Store
-Thumbs.db
+# Visual Studio and build files
+.vs/
+bin/
+obj/
+*.user
+*.suo
