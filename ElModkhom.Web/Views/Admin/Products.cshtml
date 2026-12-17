@@ -1,0 +1,32 @@
+@model List<AdminProductRow>
+@{ ViewData["Title"] = "Products & stock"; }
+<div class="sheet">
+    <div class="dash-head">
+        <div><p class="note">Back office</p><h1>Products &amp; stock</h1></div>
+        <a class="btn-primary-custom" asp-action="CreateProduct">+ Add product</a>
+    </div>
+    @if (TempData["AdminMessage"] is string ok) { <p class="notice">@ok</p> }
+    @if (TempData["AdminError"] is string error) { <p class="notice error">@error</p> }
+    <div class="table-wrap"><table class="table-paper">
+        <thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@if (!string.IsNullOrWhiteSpace(p.Image)) { <img class="admin-thumb" src="@p.Image" alt="" /> }</td>
+                <td><strong>@p.Name</strong></td><td>@p.Category</td><td>@p.Price.Tnd()</td>
+                <td class="@(p.Stock <= 3 ? "low" : "")">@p.Stock</td>
+                <td>@(p.Active ? "Active" : "Hidden / archived")</td>
+                <td>
+                    <div class="action-row">
+                        <a class="table-link" asp-action="EditProduct" asp-route-id="@p.Id">Edit</a>
+                        <form asp-action="DeleteProduct" asp-route-id="@p.Id" method="post" onsubmit="return confirm('Delete this product? Products with order history will be archived instead.');">
+                            <button type="submit" class="table-link danger-link">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</div>

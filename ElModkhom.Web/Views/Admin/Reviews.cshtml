@@ -1,0 +1,20 @@
+@model List<ReviewRow>
+@{ ViewData["Title"] = "Reviews"; }
+<div class="sheet">
+    <p class="note">Back office</p><h1>Review moderation</h1>
+    <p class="order-meta">Only verified buyers can write reviews. Approve a review to show it on the product page.</p>
+    @if (Model.Count == 0) { <div class="empty-state">No reviews yet.</div> }
+    <div class="table-wrap"><table class="table-paper">
+        <thead><tr><th>Product</th><th>Rating</th><th>Comment</th><th>Date</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr><td>@r.Product</td><td class="stars">@Format.Stars(r.Rating)</td><td>@r.Comment</td><td>@r.CreatedAt.DayOnly()</td><td>@(r.Approved ? "Published" : "Pending")</td>
+                <td class="row-actions">
+                    <form asp-action="SetReview" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="approve" value="@((!r.Approved).ToString().ToLower())" /><button class="mini-button" type="submit">@(r.Approved ? "Hide" : "Approve")</button></form>
+                    <form asp-action="SetReview" method="post"><input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="delete" value="true" /><button class="remove-button" type="submit">Delete</button></form>
+                </td></tr>
+        }
+        </tbody>
+    </table></div>
+</div>

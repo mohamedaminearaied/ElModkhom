@@ -1,0 +1,14 @@
+@model List<CustomerRow>
+@{ ViewData["Title"] = "Customers"; }
+<div class="sheet">
+    <p class="note">Back office</p><h1>Customers</h1>
+    <div class="table-wrap"><table class="table-paper">
+        <thead><tr><th>E-mail</th><th>Role</th><th>Orders</th><th>Spent (not cancelled)</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model)
+        {
+            <tr><td>@c.Email</td><td>@(c.IsAdmin ? "Admin" : "Customer")</td><td>@c.Orders</td><td>@c.Spent.Tnd()</td><td>@(c.Locked ? "Locked" : "Active")</td></tr>
+        }
+        </tbody>
+    </table></div>
+</div>

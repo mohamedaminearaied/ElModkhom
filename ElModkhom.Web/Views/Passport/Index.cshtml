@@ -1,0 +1,34 @@
+@model PassportViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Passport", "Passeport") + " " + Model.Code;
+    var url = $"{Context.Request.Scheme}://{Context.Request.Host}/Passport/{Model.Product.Id}";
+}
+<section class="passport-page">
+    <div class="sheet passport">
+        <div class="passport-head">
+            <div><p class="note">@T("Piece passport", "Passeport de la pièce")</p><h1>@Model.Name</h1><p class="code">@Model.Code</p></div>
+            <div class="qr-box"><div class="qr" data-qr="@url" aria-label="QR"></div><small>@T("Scan to open this passport", "Scannez pour ouvrir ce passeport")</small></div>
+        </div>
+        <div class="passport-body">
+            <div class="print small-print"><span class="tape"></span>@if (!string.IsNullOrWhiteSpace(Model.Image)) { <img src="@Model.Image" alt="@Model.Name" draggable="false" /> }</div>
+            <dl class="passport-facts">
+                <div><dt>@T("Category", "Catégorie")</dt><dd>@Model.Category</dd></div>
+                <div><dt>@T("Made by", "Fait par")</dt><dd><a asp-controller="Artisans" asp-action="Details" asp-route-id="@Model.ArtisanId">@Model.ArtisanName</a></dd></div>
+                <div><dt>@T("Origin", "Origine")</dt><dd>@Model.Origin</dd></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Techniques)) { <div><dt>@T("Technique", "Technique")</dt><dd>@Model.Techniques</dd></div> }
+                @if (Model.Materials.Count > 0) { <div><dt>@T("Material", "Matière")</dt><dd>@string.Join(", ", Model.Materials)</dd></div> }
+                @if (Model.Colors.Count > 0) { <div><dt>@T("Colours", "Couleurs")</dt><dd>@string.Join(", ", Model.Colors)</dd></div> }
+                @if (Model.Styles.Count > 0) { <div><dt>@T("Style", "Style")</dt><dd>@string.Join(", ", Model.Styles)</dd></div> }
+                <div><dt>@T("Handmade", "Fait main")</dt><dd>@(Model.Product.IsHandmade ? T("Yes, every piece is unique", "Oui, chaque pièce est unique") : T("Partly", "En partie"))</dd></div>
+            </dl>
+        </div>
+        <p class="detail-description">@Model.Description</p>
+        <div class="care"><h2>@T("Care", "Entretien")</h2><p>@Model.Care</p><small>@T("General guidance: follow the workshop's instructions if they differ.", "Conseil général : suivez les consignes de l'atelier si elles diffèrent.")</small></div>
+        <p class="ticket-actions no-print">
+            <a class="btn-primary-custom" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Product.Id">@T("View the piece", "Voir la pièce")</a>
+            <button type="button" class="btn-ghost" data-print>@T("Print the passport", "Imprimer le passeport")</button>
+        </p>
+    </div>
+</section>

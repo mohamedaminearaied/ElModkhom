@@ -1,0 +1,67 @@
+@model FinderViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Gift mode", "Mode cadeau");
+    string recipient = ViewBag.Recipient as string ?? "";
+    string occasion = ViewBag.Occasion as string ?? "";
+    decimal? max = ViewBag.Max as decimal?;
+    var ids = Model.SuggestedSet.Select(p => p.Id).ToList();
+}
+<section class="finder-page">
+    <div class="sheet">
+        <p class="note">@T("A gift with a story", "Un cadeau avec une histoire")</p>
+        <h1>@T("Gift mode", "Mode cadeau")</h1>
+        <p class="lead">@T("Tell us who it is for. We choose the pieces and prepare a ready-made gift set with a set discount.", "Dites-nous pour qui. Nous choisissons les pièces et préparons un coffret cadeau avec remise.")</p>
+        <form method="get" asp-controller="Finder" asp-action="Gift" class="finder-form">
+            <input type="hidden" name="go" value="true" />
+            <fieldset><legend><b>1</b> @T("Who is it for?", "Pour qui ?")</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" name="recipient" value="parent" checked="@(recipient == "parent")" /><span>@T("A parent", "Un parent")</span></label>
+                    <label class="choice"><input type="radio" name="recipient" value="couple" checked="@(recipient == "couple")" /><span>@T("A couple", "Un couple")</span></label>
+                    <label class="choice"><input type="radio" name="recipient" value="friend" checked="@(recipient == "friend")" /><span>@T("A friend", "Un ami")</span></label>
+                    <label class="choice"><input type="radio" name="recipient" value="colleague" checked="@(recipient == "colleague")" /><span>@T("A colleague", "Un collègue")</span></label>
+                </div></fieldset>
+            <fieldset><legend><b>2</b> @T("What is the occasion?", "Quelle occasion ?")</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" name="occasion" value="wedding" checked="@(occasion == "wedding")" /><span>@T("Wedding", "Mariage")</span></label>
+                    <label class="choice"><input type="radio" name="occasion" value="housewarming" checked="@(occasion == "housewarming")" /><span>@T("New home", "Nouveau foyer")</span></label>
+                    <label class="choice"><input type="radio" name="occasion" value="birthday" checked="@(occasion == "birthday")" /><span>@T("Birthday", "Anniversaire")</span></label>
+                    <label class="choice"><input type="radio" name="occasion" value="thanks" checked="@(occasion == "thanks")" /><span>@T("Thank you", "Remerciement")</span></label>
+                </div></fieldset>
+            <fieldset><legend><b>3</b> @T("Budget per piece", "Budget par pièce")</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" name="max" value="" checked="@(!max.HasValue)" /><span>@T("Any", "Peu importe")</span></label>
+                    <label class="choice"><input type="radio" name="max" value="60" checked="@(max == 60)" /><span>@T("Up to 60 TND", "Jusqu'à 60 TND")</span></label>
+                    <label class="choice"><input type="radio" name="max" value="100" checked="@(max == 100)" /><span>@T("Up to 100 TND", "Jusqu'à 100 TND")</span></label>
+                    <label class="choice"><input type="radio" name="max" value="150" checked="@(max == 150)" /><span>@T("Up to 150 TND", "Jusqu'à 150 TND")</span></label>
+                </div></fieldset>
+            <button class="btn-primary-custom" type="submit">@T("Suggest a gift", "Proposer un cadeau")</button>
+        </form>
+    </div>
+
+    @if (Model.Searched)
+    {
+        @if (Model.SuggestedSet.Count >= 3)
+        {
+            <div class="sheet gift-set">
+                <p class="note">@T("Ready-made gift set", "Coffret cadeau prêt à offrir")</p>
+                <h2>@T("Our suggestion", "Notre suggestion")</h2>
+                <div class="gift-set-pieces">@foreach (var product in Model.SuggestedSet) { <partial name="_ProductCard" model="product" /> }</div>
+                <dl class="totals">
+                    <div><dt>@T("Pieces", "Pièces")</dt><dd>@Model.SetSum.Tnd()</dd></div>
+                    <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.SetDiscount.Tnd()</dd></div>
+                    <div class="grand"><dt>@T("Set price", "Prix du coffret")</dt><dd>@((Model.SetSum - Model.SetDiscount).Tnd())</dd></div>
+                </dl>
+                <form asp-controller="Finder" asp-action="AddGiftSet" method="post">
+                    @foreach (var id in ids) { <input type="hidden" name="ids" value="@id" /> }
+                    <input type="hidden" name="source" value="gift" />
+                    <button class="btn-primary-custom" type="submit">@T("Add this gift set to my cart", "Ajouter ce coffret cadeau à mon panier")</button>
+                </form>
+            </div>
+        }
+        <div class="section-heading sheet results-title"><div><p class="note">@T("Other ideas", "Autres idées")</p><h2>@T("Gift ideas", "Idées cadeaux")</h2></div></div>
+        @if (Model.Matches.Count == 0) { <div class="empty-state">@T("No piece matches yet. Try a larger budget.", "Aucune pièce ne correspond. Essayez un budget plus large.")</div> }
+        else { <div class="product-grid">@foreach (var product in Model.Matches) { <partial name="_ProductCard" model="product" /> }</div> }
+    }
+</section>

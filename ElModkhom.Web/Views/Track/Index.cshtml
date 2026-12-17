@@ -1,0 +1,26 @@
+@model TrackViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Track an order", "Suivre une commande");
+}
+<section class="track-page">
+    <div class="sheet">
+        <p class="note">@T("No account needed", "Sans compte")</p>
+        <h1>@T("Track an order", "Suivre une commande")</h1>
+        <form method="post" class="track-form">
+            <div class="field"><label for="OrderNumber">@T("Order number", "Numéro de commande")</label><input id="OrderNumber" name="OrderNumber" value="@Model.OrderNumber" placeholder="EM-20260101-1234" maxlength="40" required /></div>
+            <div class="field"><label for="Phone">@T("Phone used for the order", "Téléphone utilisé pour la commande")</label><input id="Phone" name="Phone" value="@Model.Phone" inputmode="tel" maxlength="20" required /></div>
+            <button class="btn-primary-custom" type="submit">@T("Track", "Suivre")</button>
+        </form>
+        @if (Model.Searched && Model.Order is null) { <p class="notice error" role="alert">@T("No order matches these details.", "Aucune commande ne correspond à ces informations.")</p> }
+    </div>
+    @if (Model.Order is not null && Model.Trail is not null)
+    {
+        <div class="sheet">
+            <p class="note">@T("Order", "Commande")</p><h2>@Model.Order.OrderNumber</h2>
+            <p class="order-meta"><span class="badge-status s-@Model.Order.Status">@Model.Trail.StatusLabel</span> · @Model.Order.CreatedAt.DayOnly()</p>
+            <partial name="_StampTrail" model="Model.Trail" />
+        </div>
+    }
+</section>

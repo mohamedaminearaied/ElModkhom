@@ -1,0 +1,10 @@
+EL MODKHOM - STANDALONE LOCAL DEMO
+
+1. Install .NET 10 SDK and local MySQL Server.
+2. Execute Database\create-local-database.sql in MySQL Workbench.
+3. Double-click RUN-ELMODKHOM.bat and enter your own local MySQL credentials.
+4. Open http://localhost:5085.
+
+The demo catalogue is seeded automatically into your own el_modkhom_demo database.
+No connection to the developer laptop or database is used.
+See README.md for details.

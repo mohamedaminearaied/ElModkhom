@@ -1,0 +1,52 @@
+@model CheckoutViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Checkout", "Commande");
+}
+<section class="checkout-page">
+    <div class="sheet checkout-form-sheet">
+        <p class="note">@T("Almost there", "Presque terminé")</p>
+        <h1>@T("Delivery details", "Informations de livraison")</h1>
+        <div asp-validation-summary="All" class="notice error"></div>
+        <form asp-action="Index" method="post" class="form-grid">
+            <div class="field"><label asp-for="FullName">@T("Full name", "Nom complet")</label><input asp-for="FullName" autocomplete="name" /><span asp-validation-for="FullName" class="field-error"></span></div>
+            <div class="field"><label asp-for="Phone">@T("Phone", "Téléphone")</label><input asp-for="Phone" autocomplete="tel" inputmode="tel" /><span asp-validation-for="Phone" class="field-error"></span></div>
+            <div class="field wide"><label asp-for="Address">@T("Address", "Adresse")</label><input asp-for="Address" autocomplete="street-address" /><span asp-validation-for="Address" class="field-error"></span></div>
+            <div class="field"><label asp-for="City">@T("City", "Ville")</label><input asp-for="City" autocomplete="address-level2" /><span asp-validation-for="City" class="field-error"></span></div>
+            <div class="field"><label asp-for="PostalCode">@T("Postal code", "Code postal")</label><input asp-for="PostalCode" autocomplete="postal-code" /><span asp-validation-for="PostalCode" class="field-error"></span></div>
+
+            <fieldset class="field wide gift-box">
+                <legend>@T("Is this a gift?", "C'est un cadeau ?")</legend>
+                <label class="check-line"><input asp-for="IsGift" /> @T("Yes, add a gift message and packaging", "Oui, ajouter un message et un emballage cadeau")</label>
+                <label asp-for="GiftMessage">@T("Gift message (printed on a card)", "Message cadeau (écrit sur une carte)")</label>
+                <textarea asp-for="GiftMessage" rows="3" maxlength="300"></textarea>
+                <span asp-validation-for="GiftMessage" class="field-error"></span>
+                <label for="GiftPackaging">@T("Packaging", "Emballage")</label>
+                <select asp-for="GiftPackaging">
+                    <option value="none">@T("None", "Aucun") (0.00 TND)</option>
+                    <option value="gift-box">@T("Gift box", "Boîte cadeau") (@OrderService.Packaging["gift-box"].Tnd())</option>
+                    <option value="premium-box">@T("Premium box with straw", "Coffret premium avec paille") (@OrderService.Packaging["premium-box"].Tnd())</option>
+                </select>
+            </fieldset>
+
+            <div class="wide"><button class="btn-primary-custom" type="submit">@T("Place my order", "Valider ma commande")</button></div>
+        </form>
+    </div>
+
+    <aside class="sheet checkout-summary">
+        <p class="note">@T("Your order", "Votre commande")</p>
+        <ul class="summary-lines">
+            @foreach (var line in Model.Lines)
+            {
+                <li><span>@line.Quantity × @line.Name</span><strong>@line.Total.Tnd()</strong></li>
+            }
+        </ul>
+        <dl class="totals">
+            <div><dt>@T("Subtotal", "Sous-total")</dt><dd>@Model.Subtotal.Tnd()</dd></div>
+            @if (Model.SetDiscount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.SetDiscount.Tnd()</dd></div> }
+            <div class="grand"><dt>@T("Before shipping", "Avant livraison")</dt><dd>@((Model.Subtotal - Model.SetDiscount).Tnd())</dd></div>
+        </dl>
+        <p class="checkout-note">@T("Shipping is added after the shop quotes it. You will confirm the final total before paying. Nothing is charged now.", "La livraison est ajoutée après le devis de la boutique. Vous confirmerez le total final avant de payer. Rien n'est débité maintenant.")</p>
+    </aside>
+</section>

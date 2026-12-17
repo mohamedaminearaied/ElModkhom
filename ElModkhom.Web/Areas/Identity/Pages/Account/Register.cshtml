@@ -1,0 +1,21 @@
+@page
+@model ElModkhom.Web.Areas.Identity.Pages.Account.RegisterModel
+@{
+    var lang = LanguageHelper.Current(ViewContext.HttpContext.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Create an account", "Créer un compte");
+}
+<p class="note">@T("Join El Modkhom", "Rejoignez El Modkhom")</p>
+<h1>@T("Create an account", "Créer un compte")</h1>
+@foreach (var e in Model.Errors) { <p class="notice error" role="alert">@e</p> }
+<form method="post" class="auth-form">
+    <div class="field"><label for="Email">@T("E-mail", "E-mail")</label><input id="Email" name="Email" type="email" value="@Model.Email" autocomplete="username" required /></div>
+    <div class="field"><label for="Password">@T("Password", "Mot de passe")</label><input id="Password" name="Password" type="password" autocomplete="new-password" data-password required />
+        <div class="strength" data-strength-for="Password" aria-hidden="true"><i></i></div></div>
+    <div class="field"><label for="ConfirmPassword">@T("Confirm the password", "Confirmez le mot de passe")</label><input id="ConfirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" required /></div>
+    <div class="hp" aria-hidden="true"><label>Website<input name="Website" tabindex="-1" autocomplete="off" /></label></div>
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <p class="order-meta small">@T("At least 8 characters with an uppercase letter, a lowercase letter and a digit.", "Au moins 8 caractères avec une majuscule, une minuscule et un chiffre.")</p>
+    <button class="btn-primary-custom" type="submit">@T("Create my account", "Créer mon compte")</button>
+</form>
+<p class="auth-alt">@T("Already registered?", "Déjà inscrit ?") <a href="/Identity/Account/Login?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl)">@T("Sign in", "Se connecter")</a></p>

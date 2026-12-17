@@ -1,0 +1,34 @@
+@model List<Order>
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("My orders", "Mes commandes");
+}
+<section class="orders-page sheet">
+    <p class="note">@T("Follow every parcel", "Suivez chaque colis")</p>
+    <h1>@T("My orders", "Mes commandes")</h1>
+    @if (TempData["OrderMessage"] is string ok) { <p class="notice">@ok</p> }
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">@T("You have not placed an order yet.", "Vous n'avez pas encore passé de commande.") <a asp-controller="Products" asp-action="Index">@T("Explore the shop", "Découvrir la boutique")</a></div>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table-paper">
+            <thead><tr><th>@T("Order", "Commande")</th><th>@T("Date", "Date")</th><th>@T("Items", "Articles")</th><th>@T("Total", "Total")</th><th>@T("Status", "Statut")</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td data-label="@T("Order", "Commande")"><strong>@o.OrderNumber</strong></td>
+                    <td data-label="@T("Date", "Date")">@o.CreatedAt.When()</td>
+                    <td data-label="@T("Items", "Articles")">@o.Items.Sum(i => i.Quantity)</td>
+                    <td data-label="@T("Total", "Total")">@o.TotalAmount.Tnd()</td>
+                    <td data-label="@T("Status", "Statut")"><span class="badge-status s-@o.Status">@OrderStatus.Label(o.Status, lang)</span></td>
+                    <td><a class="table-link" asp-action="Details" asp-route-id="@o.Id">@T("Track", "Suivre")</a></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

@@ -1,0 +1,19 @@
+@model List<ArtisanCardViewModel>
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Our artisans", "Nos artisans");
+}
+<section class="shop-section artisans-page">
+    <div class="section-heading sheet"><div><p class="note">@T("The hands behind the pieces", "Les mains derrière les pièces")</p><h1>@T("Our artisans", "Nos artisans")</h1></div></div>
+    <div class="artisan-grid">
+        @foreach (var a in Model)
+        {
+            <a class="artisan-card sheet" asp-action="Details" asp-route-id="@a.Id">
+                <h2>@a.Name</h2><p class="note">@a.Origin</p>
+                @if (!string.IsNullOrWhiteSpace(a.Techniques)) { <p>@a.Techniques</p> }
+                <span class="table-link">@T("Meet the maker", "Rencontrer l'artisan")</span>
+            </a>
+        }
+    </div>
+</section>

@@ -1,0 +1,20 @@
+@{
+    Layout = "_Layout";
+    var current = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string On(params string[] names) => names.Contains(current) ? "on" : "";
+}
+<div class="admin-shell">
+    <aside class="admin-side sheet" aria-label="Admin">
+        <p class="note">Back office</p>
+        <nav>
+            <a class="@On("Index")" asp-controller="Admin" asp-action="Index">Dashboard</a>
+            <a class="@On("Orders", "OrderDetails")" asp-controller="Admin" asp-action="Orders">Orders</a>
+            <a class="@On("Products", "EditProduct")" asp-controller="Admin" asp-action="Products">Products &amp; stock</a>
+            <a class="@On("Customers")" asp-controller="Admin" asp-action="Customers">Customers</a>
+            <a class="@On("Reviews")" asp-controller="Admin" asp-action="Reviews">Reviews</a>
+            <a class="@On("Analytics")" asp-controller="Admin" asp-action="Analytics">Analytics</a>
+            <a href="/health" target="_blank" rel="noopener">Health check</a>
+        </nav>
+    </aside>
+    <div class="admin-main">@RenderBody()</div>
+</div>

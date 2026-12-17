@@ -1,0 +1,9 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@{
+    var lang = LanguageHelper.Current(ViewContext.HttpContext.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Account locked", "Compte verrouillé");
+}
+<h1>@T("Account locked", "Compte verrouillé")</h1>
+<p class="notice error">@T("Too many failed attempts. For your security this account is locked for 10 minutes. Please try again later.", "Trop de tentatives échouées. Pour votre sécurité, ce compte est verrouillé pendant 10 minutes. Réessayez plus tard.")</p>

@@ -1,0 +1,38 @@
+@model FinderViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Find my piece", "Trouver ma pièce");
+    var input = Model.Input;
+}
+<section class="finder-page">
+    <div class="sheet">
+        <p class="note">@T("Four quick questions", "Quatre questions rapides")</p>
+        <h1>@T("Find my piece", "Trouver ma pièce")</h1>
+        <p class="lead">@T("Tell us what you are looking for. We rank every piece and explain why it matches.", "Dites-nous ce que vous cherchez. Nous classons chaque pièce et expliquons pourquoi elle vous correspond.")</p>
+        <form method="get" asp-controller="Finder" asp-action="Index" class="finder-form">
+            <input type="hidden" name="go" value="true" />
+            <fieldset><legend><b>1</b> @T("What will you use it for?", "À quoi servira-t-elle ?")</legend>
+                <div class="choice-row">@foreach (var o in Model.Uses) { <label class="choice"><input type="checkbox" name="use" value="@o.Id" checked="@o.Selected" /><span>@o.Label</span></label> }</div></fieldset>
+            <fieldset><legend><b>2</b> @T("Which mood?", "Quelle ambiance ?")</legend>
+                <div class="choice-row">@foreach (var o in Model.Styles) { <label class="choice"><input type="checkbox" name="style" value="@o.Id" checked="@o.Selected" /><span>@o.Label</span></label> }</div></fieldset>
+            <fieldset><legend><b>3</b> @T("Which colours?", "Quelles couleurs ?")</legend>
+                <div class="choice-row">@foreach (var o in Model.Colors) { <label class="choice"><input type="checkbox" name="color" value="@o.Id" checked="@o.Selected" /><span><i class="swatch" style="background:@o.Hex"></i> @o.Label</span></label> }</div></fieldset>
+            <fieldset><legend><b>4</b> @T("What is your budget per piece?", "Quel budget par pièce ?")</legend>
+                <div class="choice-row">
+                    <label class="choice"><input type="radio" name="budgetMax" value="" checked="@(!input.BudgetMax.HasValue)" /><span>@T("Any", "Peu importe")</span></label>
+                    <label class="choice"><input type="radio" name="budgetMax" value="50" checked="@(input.BudgetMax == 50)" /><span>@T("Up to 50 TND", "Jusqu'à 50 TND")</span></label>
+                    <label class="choice"><input type="radio" name="budgetMax" value="100" checked="@(input.BudgetMax == 100)" /><span>@T("Up to 100 TND", "Jusqu'à 100 TND")</span></label>
+                    <label class="choice"><input type="radio" name="budgetMax" value="150" checked="@(input.BudgetMax == 150)" /><span>@T("Up to 150 TND", "Jusqu'à 150 TND")</span></label>
+                </div></fieldset>
+            <button class="btn-primary-custom" type="submit">@T("Show my matches", "Voir mes résultats")</button>
+        </form>
+    </div>
+
+    @if (Model.Searched)
+    {
+        <div class="section-heading sheet results-title"><div><p class="note">@T("Ranked for you", "Classées pour vous")</p><h2>@T("Your matches", "Vos résultats")</h2></div></div>
+        @if (Model.Matches.Count == 0) { <div class="empty-state">@T("No piece matches yet. Try fewer choices.", "Aucune pièce ne correspond. Essayez avec moins de choix.")</div> }
+        else { <div class="product-grid">@foreach (var product in Model.Matches) { <partial name="_ProductCard" model="product" /> }</div> }
+    }
+</section>

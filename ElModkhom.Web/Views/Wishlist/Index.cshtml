@@ -1,0 +1,11 @@
+@model List<ProductCardViewModel>
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("My favorites", "Mes favoris");
+}
+<section class="shop-section">
+    <div class="section-heading sheet"><div><p class="note">@T("Saved for later", "Gardées pour plus tard")</p><h1>@T("My favorites", "Mes favoris")</h1></div></div>
+    @if (Model.Count == 0) { <div class="empty-state">@T("No favorites yet. Tap the heart on a piece you like.", "Pas encore de favoris. Touchez le cœur d'une pièce qui vous plaît.") <a asp-controller="Products" asp-action="Index">@T("Explore the shop", "Découvrir la boutique")</a></div> }
+    else { <div class="product-grid">@foreach (var product in Model) { <partial name="_ProductCard" model="product" /> }</div> }
+</section>

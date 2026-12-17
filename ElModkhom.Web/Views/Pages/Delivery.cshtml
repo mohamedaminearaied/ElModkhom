@@ -1,0 +1,16 @@
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Delivery & care", "Livraison et entretien");
+}
+<section class="page-text"><div class="sheet">
+    <p class="note">@T("Before and after your order", "Avant et après votre commande")</p><h1>@T("Delivery & care", "Livraison et entretien")</h1>
+    <h2>@T("How delivery is priced", "Comment la livraison est chiffrée")</h2>
+    <p>@T("After you place an order, the shop calculates the shipping cost for your address. You then see the final total and confirm it before paying. Nothing is charged until you confirm.", "Après votre commande, la boutique calcule les frais de livraison pour votre adresse. Vous voyez alors le total final et le confirmez avant de payer. Rien n'est débité tant que vous n'avez pas confirmé.")</p>
+    <h2>@T("Payment", "Paiement")</h2>
+    <p>@T("You can pay by card or on delivery. In this demonstration version the card payment is simulated.", "Vous pouvez payer par carte ou à la livraison. Dans cette version de démonstration, le paiement par carte est simulé.")</p>
+    <h2>@T("Following your parcel", "Suivre votre colis")</h2>
+    <p>@T("Every step of your order gets a stamp: placed, shipping quoted, total confirmed, being prepared, on its way, delivered. You can also use the Track page with your order number and phone.", "Chaque étape de votre commande reçoit un tampon : reçue, livraison chiffrée, total confirmé, en préparation, en route, livrée. Vous pouvez aussi utiliser la page Suivi avec votre numéro de commande et votre téléphone.")</p>
+    <h2>@T("Caring for ceramics", "Entretenir la céramique")</h2>
+    <p>@T("Wash by hand, avoid sudden temperature changes and dry fully. Each piece passport has the care advice for its material.", "Lavez à la main, évitez les chocs thermiques et séchez complètement. Le passeport de chaque pièce donne les conseils d'entretien de sa matière.")</p>
+</div></section>

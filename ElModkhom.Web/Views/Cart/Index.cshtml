@@ -1,0 +1,57 @@
+@model Cart
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Your cart", "Votre panier");
+    var items = Model?.Items ?? new List<CartItem>();
+    var sets = ViewBag.Sets as List<CartSet> ?? new List<CartSet>();
+    var subtotal = items.Sum(i => i.Product.Price * i.Quantity);
+    var discount = sets.Sum(s => s.DiscountAmount);
+}
+<section class="cart-page sheet">
+    <p class="note">@T("Your selection", "Votre sélection")</p><h1>@T("Your cart", "Votre panier")</h1>
+    @if (TempData["CartMessage"] is string message) { <p class="notice">@message</p> }
+    @if (!items.Any())
+    {
+        <div class="empty-state">@T("Your cart is waiting for something meaningful.", "Votre panier attend quelque chose de précieux.") <a asp-controller="Products" asp-action="Index">@T("Explore the shop", "Découvrir la boutique")</a></div>
+    }
+    else
+    {
+        @foreach (var set in sets)
+        {
+            <div class="set-card">
+                <div><strong>@set.Name</strong>
+                    <span>@string.Join(" · ", set.Items.Select(i => (i.Product.Translations.FirstOrDefault(t => t.LanguageCode == lang) ?? i.Product.Translations.FirstOrDefault(t => t.LanguageCode == "en") ?? i.Product.Translations.FirstOrDefault())?.Name ?? i.Product.Slug))</span></div>
+                <b>− @set.DiscountAmount.Tnd()</b>
+                <form asp-action="RemoveSet" method="post"><input type="hidden" name="id" value="@set.Id" /><button class="remove-button" type="submit">@T("Remove set discount", "Retirer la remise du coffret")</button></form>
+            </div>
+        }
+        <div class="cart-list">
+        @foreach (var item in items)
+        {
+            var name = (item.Product.Translations.FirstOrDefault(t => t.LanguageCode == lang) ?? item.Product.Translations.FirstOrDefault(t => t.LanguageCode == "en") ?? item.Product.Translations.FirstOrDefault())?.Name ?? item.Product.Slug;
+            var image = item.Product.Images.OrderByDescending(i => i.IsPrimary).FirstOrDefault()?.ImageUrl;
+            <div class="cart-row">
+                <div class="cart-thumb">@if (!string.IsNullOrWhiteSpace(image)) { <img src="@image" alt="@name" draggable="false" /> }</div>
+                <div class="cart-item-info"><strong>@name</strong><span>@item.Product.Price.Tnd()</span>
+                    @if (item.Product.StockQuantity < item.Quantity) { <span class="low">@L.F(lang, "Only {0} left", "Plus que {0} !", item.Product.StockQuantity)</span> }
+                </div>
+                <form asp-action="Update" method="post" class="qty-form">
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <input type="number" name="quantity" min="0" max="20" value="@item.Quantity" aria-label="@T("Quantity", "Quantité")" />
+                    <button class="mini-button" type="submit">@T("Update", "Mettre à jour")</button>
+                </form>
+                <strong class="line-total">@((item.Product.Price * item.Quantity).Tnd())</strong>
+                <form asp-action="Remove" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="remove-button" type="submit">@T("Remove", "Retirer")</button></form>
+            </div>
+        }
+        </div>
+        <dl class="totals cart-totals">
+            <div><dt>@T("Subtotal", "Sous-total")</dt><dd>@subtotal.Tnd()</dd></div>
+            @if (discount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @discount.Tnd()</dd></div> }
+            <div class="grand"><dt>@T("Total before shipping", "Total avant livraison")</dt><dd>@((subtotal - discount).Tnd())</dd></div>
+        </dl>
+        <p class="checkout-note">@T("Shipping is quoted by the shop after you place the order. You confirm the final total before paying.", "La livraison est chiffrée par la boutique après votre commande. Vous confirmez le total final avant de payer.")</p>
+        <p class="cart-actions"><a class="btn-primary-custom" asp-controller="Checkout" asp-action="Index">@T("Checkout", "Passer la commande")</a></p>
+    }
+</section>

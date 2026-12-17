@@ -1,0 +1,11 @@
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Our story", "Notre histoire");
+}
+<section class="page-text"><div class="sheet">
+    <p class="note">@T("Why El Modkhom", "Pourquoi El Modkhom")</p><h1>@T("Our story", "Notre histoire")</h1>
+    <p>@T("El Modkhom brings Tunisian ceramics from the workshop to your table. Every piece is shaped and painted by hand, and every piece carries its own passport: who made it, where, and how to care for it.", "El Modkhom amène la céramique tunisienne de l'atelier jusqu'à votre table. Chaque pièce est façonnée et peinte à la main, et possède son propre passeport : qui l'a faite, où, et comment l'entretenir.")</p>
+    <p>@T("We work with small workshops in the potters' towns of Tunisia. Orders are quoted fairly: you see the shipping cost and the final total before you pay.", "Nous travaillons avec de petits ateliers des villes de potiers de Tunisie. Les commandes sont chiffrées en toute transparence : vous voyez les frais de livraison et le total final avant de payer.")</p>
+    <p class="order-meta small">@T("Demo text: replace it with the real story of the shop.", "Texte de démonstration : à remplacer par la véritable histoire de la boutique.")</p>
+</div></section>

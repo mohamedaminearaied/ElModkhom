@@ -1,0 +1,51 @@
+@model Order
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Receipt", "Reçu") + " " + Model.OrderNumber;
+    var pay = Model.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault();
+    var paidNow = pay?.Status == "Paid";
+}
+<section class="confirm-page">
+    @if (paidNow)
+    {
+        <div class="sheet success-banner"><span class="big-check" aria-hidden="true">✓</span><div><p class="note">@T("Payment successful", "Paiement réussi")</p><h1>@Model.TotalAmount.Tnd()</h1></div></div>
+    }
+    else
+    {
+        <div class="sheet success-banner"><span class="big-check pending" aria-hidden="true">●</span><div><p class="note">@T("Cash on delivery confirmed", "Paiement à la livraison confirmé")</p><h1>@Model.TotalAmount.Tnd()</h1></div></div>
+    }
+    <div class="sheet invoice">
+        <div class="invoice-head">
+            <img class="invoice-logo" src="~/images/logo.png" alt="El Modkhom" />
+            <div class="invoice-meta">
+                <h2>@T("Receipt", "Reçu")</h2>
+                <p>@T("Order", "Commande") <strong>@Model.OrderNumber</strong></p>
+                <p>@T("Date", "Date") @Model.CreatedAt.When()</p>
+                @if (pay is not null) { <p>@PaymentMethods.Label(pay.Method, lang) · <small>@pay.TransactionReference</small></p> }
+            </div>
+        </div>
+        <p class="address"><strong>@T("Delivery to", "Livraison à")</strong><br />@Model.ShippingFullName<br />@Model.ShippingAddress<br />@Model.ShippingCity @Model.ShippingPostalCode<br />@Model.ShippingPhone</p>
+        <table class="table-paper">
+            <thead><tr><th>@T("Piece", "Pièce")</th><th>@T("Qty", "Qté")</th><th>@T("Unit price", "Prix unitaire")</th><th>@T("Total", "Total")</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr><td>@item.ProductNameSnapshot</td><td>@item.Quantity</td><td>@item.UnitPrice.Tnd()</td><td>@item.LineTotal.Tnd()</td></tr>
+            }
+            </tbody>
+        </table>
+        <dl class="totals">
+            <div><dt>@T("Subtotal", "Sous-total")</dt><dd>@Model.Subtotal.Tnd()</dd></div>
+            @if (Model.DiscountAmount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.DiscountAmount.Tnd()</dd></div> }
+            @if (Model.GiftPackagingCost > 0) { <div><dt>@T("Gift packaging", "Emballage cadeau")</dt><dd>@Model.GiftPackagingCost.Tnd()</dd></div> }
+            <div><dt>@T("Shipping", "Livraison")</dt><dd>@Model.ShippingCost.Tnd()</dd></div>
+            <div class="grand"><dt>@T("Total", "Total")</dt><dd>@Model.TotalAmount.Tnd()</dd></div>
+        </dl>
+        <p class="order-meta small">@T("Simulated payment: this document is a demonstration receipt, not a tax invoice.", "Paiement simulé : ce document est un reçu de démonstration, pas une facture fiscale.")</p>
+        <p class="ticket-actions no-print">
+            <a class="btn-primary-custom" asp-action="Details" asp-route-id="@Model.Id">@T("Track my order", "Suivre ma commande")</a>
+            <button type="button" class="btn-ghost" data-print>@T("Print the receipt", "Imprimer le reçu")</button>
+        </p>
+    </div>
+</section>

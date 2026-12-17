@@ -1,0 +1,85 @@
+@model Order
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = Model.OrderNumber;
+    var trail = (TrailModel)ViewBag.Trail;
+    var events = Model.TimelineEvents.Where(e => e.IsVisibleToCustomer).OrderByDescending(e => e.CreatedAt).ToList();
+    var paid = Model.Payments.Any(p => p.Status == "Paid" || p.Status == "Pending");
+}
+<section class="order-page">
+    <div class="sheet order-head">
+        <p class="note">@T("Order", "Commande")</p>
+        <h1>@Model.OrderNumber</h1>
+        <p class="order-meta">@Model.CreatedAt.When() · <span class="badge-status s-@Model.Status">@OrderStatus.Label(Model.Status, lang)</span></p>
+        @if (TempData["OrderMessage"] is string ok) { <p class="notice">@ok</p> }
+        @if (TempData["OrderError"] is string err) { <p class="notice error">@err</p> }
+
+        <partial name="_StampTrail" model="trail" />
+
+        @if (Model.Status == OrderStatus.AwaitingShippingQuote)
+        {
+            <p class="action-panel">@T("The shop is calculating your shipping cost. You will see the final total here and can confirm it before paying.", "La boutique calcule vos frais de livraison. Vous verrez le total final ici et pourrez le confirmer avant de payer.")</p>
+        }
+        @if (Model.Status == OrderStatus.AwaitingCustomerConfirmation)
+        {
+            <div class="action-panel">
+                <p>@T("Shipping quote", "Devis de livraison") : <strong>@Model.ShippingCost.Tnd()</strong> · @T("Total", "Total") : <strong>@Model.TotalAmount.Tnd()</strong></p>
+                <form asp-action="ConfirmTotal" asp-route-id="@Model.Id" method="post"><button class="btn-primary-custom" type="submit">@T("Confirm the total", "Confirmer le total")</button></form>
+            </div>
+        }
+        @if (Model.Status == OrderStatus.AwaitingPayment)
+        {
+            <div class="action-panel"><p>@T("Total confirmed. Choose how you want to pay.", "Total confirmé. Choisissez votre mode de paiement.")</p>
+                <a class="btn-primary-custom" asp-action="Pay" asp-route-id="@Model.Id">@T("Pay now", "Payer maintenant")</a></div>
+        }
+        <p class="order-links">
+            <a class="table-link" asp-action="Confirmation" asp-route-id="@Model.Id">@T("Confirmation", "Confirmation")</a>
+            @if (paid) { <a class="table-link" asp-action="Receipt" asp-route-id="@Model.Id">@T("Receipt", "Reçu")</a> }
+            <a class="table-link" href="/Track?order=@Model.OrderNumber">@T("Public tracking link", "Lien de suivi public")</a>
+        </p>
+    </div>
+
+    <div class="order-grid">
+        <div class="sheet">
+            <h2>@T("Pieces", "Pièces")</h2>
+            <ul class="summary-lines">
+                @foreach (var item in Model.Items)
+                {
+                    <li><span>@item.Quantity × @item.ProductNameSnapshot <small>(@item.UnitPrice.Tnd())</small>
+                        <a class="passport-link" asp-controller="Passport" asp-action="Index" asp-route-id="@item.ProductId">@T("Passport", "Passeport")</a>
+                        @if (Model.Status == OrderStatus.Delivered) { <a class="passport-link" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@T("Review", "Noter")</a> }</span><strong>@item.LineTotal.Tnd()</strong></li>
+                }
+            </ul>
+            <dl class="totals">
+                <div><dt>@T("Subtotal", "Sous-total")</dt><dd>@Model.Subtotal.Tnd()</dd></div>
+                @if (Model.DiscountAmount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.DiscountAmount.Tnd()</dd></div> }
+                @if (Model.GiftPackagingCost > 0) { <div><dt>@T("Gift packaging", "Emballage cadeau")</dt><dd>@Model.GiftPackagingCost.Tnd()</dd></div> }
+                <div><dt>@T("Shipping", "Livraison")</dt><dd>@(Model.ShippingQuoteStatus == "PendingQuote" ? T("to be quoted", "à chiffrer") : Model.ShippingCost.Tnd())</dd></div>
+                <div class="grand"><dt>@T("Total", "Total")</dt><dd>@Model.TotalAmount.Tnd()</dd></div>
+            </dl>
+            @foreach (var pay in Model.Payments.OrderBy(p => p.CreatedAt))
+            {
+                <p class="order-meta small">@PaymentMethods.Label(pay.Method, lang) · @pay.Status · @pay.TransactionReference</p>
+            }
+            @if (OrderStatus.CustomerCanCancel(Model.Status))
+            {
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"><button class="remove-button" type="submit">@T("Cancel this order", "Annuler cette commande")</button></form>
+            }
+        </div>
+
+        <div class="sheet">
+            <h2>@T("Tracking", "Suivi")</h2>
+            <ul class="timeline">
+                @foreach (var e in events)
+                {
+                    var (title, desc) = OrderTexts.Render(e, lang);
+                    <li><time>@e.CreatedAt.When()</time><strong>@title</strong>@if (!string.IsNullOrWhiteSpace(desc)) { <p>@desc</p> }</li>
+                }
+            </ul>
+            <h2 class="sub">@T("Delivery", "Livraison")</h2>
+            <p class="address">@Model.ShippingFullName<br />@Model.ShippingAddress<br />@Model.ShippingCity @Model.ShippingPostalCode<br />@Model.ShippingPhone</p>
+            @if (Model.IsGift) { <p class="order-meta">@T("Gift", "Cadeau") : @Model.GiftMessage</p> }
+        </div>
+    </div>
+</section>

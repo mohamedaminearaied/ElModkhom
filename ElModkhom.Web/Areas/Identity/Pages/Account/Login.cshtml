@@ -1,0 +1,19 @@
+@page
+@model ElModkhom.Web.Areas.Identity.Pages.Account.LoginModel
+@{
+    var lang = LanguageHelper.Current(ViewContext.HttpContext.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Sign in", "Se connecter");
+}
+<p class="note">@T("Welcome back", "Bon retour")</p>
+<h1>@T("Sign in", "Se connecter")</h1>
+@if (Model.Error is not null) { <p class="notice error" role="alert">@Model.Error</p> }
+<form method="post" class="auth-form">
+    <div class="field"><label for="Email">@T("E-mail", "E-mail")</label><input id="Email" name="Email" type="email" value="@Model.Email" autocomplete="username" required /></div>
+    <div class="field"><label for="Password">@T("Password", "Mot de passe")</label><input id="Password" name="Password" type="password" autocomplete="current-password" required /></div>
+    <label class="check-line"><input type="checkbox" name="RememberMe" value="true" /> @T("Keep me signed in", "Rester connecté")</label>
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <button class="btn-primary-custom" type="submit">@T("Sign in", "Se connecter")</button>
+</form>
+<p class="auth-alt">@T("New here?", "Nouveau ici ?") <a href="/Identity/Account/Register?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl)">@T("Create an account", "Créer un compte")</a></p>
+<p class="order-meta small">@T("After 5 wrong attempts the account is locked for 10 minutes.", "Après 5 tentatives erronées, le compte est verrouillé pendant 10 minutes.")</p>

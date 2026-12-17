@@ -1,0 +1,159 @@
+@using System.Globalization
+@model ShopViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("The shop", "La boutique");
+    var f = Model.Filter;
+    var rtl = LanguageHelper.IsRtl(lang);
+
+    string Build(Func<string, string, bool> skip, int? page)
+    {
+        var qs = new List<string>();
+        void Add(string key, string? value) { if (!string.IsNullOrEmpty(value) && !skip(key, value)) qs.Add(key + "=" + Uri.EscapeDataString(value)); }
+        Add("q", f.Q);
+        Add("category", f.Category);
+        Add("collection", f.Collection);
+        foreach (var i in f.Material) Add("material", i.ToString());
+        foreach (var i in f.Color) Add("color", i.ToString());
+        foreach (var i in f.Style) Add("style", i.ToString());
+        foreach (var i in f.Use) Add("use", i.ToString());
+        if (f.MinPrice.HasValue) Add("minPrice", f.MinPrice.Value.ToString(CultureInfo.InvariantCulture));
+        if (f.MaxPrice.HasValue) Add("maxPrice", f.MaxPrice.Value.ToString(CultureInfo.InvariantCulture));
+        if (f.InStock) Add("inStock", "true");
+        if (f.Sort != "newest") Add("sort", f.Sort);
+        if (page.HasValue) Add("page", page.Value.ToString());
+        return "/Products" + (qs.Count > 0 ? "?" + string.Join("&", qs) : "");
+    }
+    string PageUrl(int page) => Build((k, v) => false, page);
+
+    var chips = new List<(string Label, string Url)>();
+    if (!string.IsNullOrWhiteSpace(f.Q)) chips.Add(("“" + f.Q + "”", Build((k, v) => k == "q", null)));
+    if (!string.IsNullOrWhiteSpace(f.Category)) chips.Add((Model.Categories.FirstOrDefault(c => c.Slug == f.Category)?.Label ?? f.Category, Build((k, v) => k == "category", null)));
+    if (!string.IsNullOrWhiteSpace(f.Collection)) chips.Add((Model.Collections.FirstOrDefault(c => c.Slug == f.Collection)?.Label ?? f.Collection, Build((k, v) => k == "collection", null)));
+    foreach (var o in Model.Materials.Where(x => x.Selected)) chips.Add((o.Label, Build((k, v) => k == "material" && v == o.Id.ToString(), null)));
+    foreach (var o in Model.Colors.Where(x => x.Selected)) chips.Add((o.Label, Build((k, v) => k == "color" && v == o.Id.ToString(), null)));
+    foreach (var o in Model.Styles.Where(x => x.Selected)) chips.Add((o.Label, Build((k, v) => k == "style" && v == o.Id.ToString(), null)));
+    foreach (var o in Model.Uses.Where(x => x.Selected)) chips.Add((o.Label, Build((k, v) => k == "use" && v == o.Id.ToString(), null)));
+    if (f.MinPrice.HasValue || f.MaxPrice.HasValue) chips.Add(((f.MinPrice?.ToString("0.##", CultureInfo.InvariantCulture) ?? "0") + " – " + (f.MaxPrice?.ToString("0.##", CultureInfo.InvariantCulture) ?? "∞") + " TND", Build((k, v) => k == "minPrice" || k == "maxPrice", null)));
+    if (f.InStock) chips.Add((T("In stock only", "Disponible uniquement"), Build((k, v) => k == "inStock", null)));
+}
+<div class="shop-page">
+    <aside class="filters sheet" aria-label="@T("Filters", "Filtres")">
+        <details class="filters-wrap" open>
+            <summary>@T("Filters", "Filtres") <span class="note-inline">@(f.HasAny ? "●" : "")</span></summary>
+            <form method="get" asp-controller="Products" asp-action="Index">
+                <div class="field"><label for="q">@T("Search", "Recherche")</label>
+                    <input id="q" name="q" value="@f.Q" maxlength="100" placeholder="@T("cup, tasse, كوب...", "tasse, cup, كوب...")" /></div>
+
+                <div class="field"><label for="category">@T("Category", "Catégorie")</label>
+                    <select id="category" name="category">
+                        <option value="">@T("All categories", "Toutes les catégories")</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c.Slug" selected="@(string.Equals(f.Category, c.Slug, StringComparison.OrdinalIgnoreCase))">@c.Label (@c.Count)</option>
+                        }
+                    </select></div>
+
+                @if (Model.Collections.Count > 0)
+                {
+                    <div class="field"><label for="collection">@T("Collection", "Collection")</label>
+                        <select id="collection" name="collection">
+                            <option value="">@T("All collections", "Toutes les collections")</option>
+                            @foreach (var c in Model.Collections)
+                            {
+                                <option value="@c.Slug" selected="@(string.Equals(f.Collection, c.Slug, StringComparison.OrdinalIgnoreCase))">@c.Label (@c.Count)</option>
+                            }
+                        </select></div>
+                }
+
+                <details class="fgroup" open><summary>@T("Material", "Matière")</summary>
+                    @foreach (var o in Model.Materials)
+                    {
+                        <label class="check-line"><input type="checkbox" name="material" value="@o.Id" checked="@o.Selected" /> @o.Label <small>(@o.Count)</small></label>
+                    }
+                </details>
+                <details class="fgroup" open><summary>@T("Colour", "Couleur")</summary>
+                    @foreach (var o in Model.Colors)
+                    {
+                        <label class="check-line"><input type="checkbox" name="color" value="@o.Id" checked="@o.Selected" /> <span class="swatch" style="background:@o.Hex"></span> @o.Label <small>(@o.Count)</small></label>
+                    }
+                </details>
+                <details class="fgroup"><summary>@T("Style", "Style")</summary>
+                    @foreach (var o in Model.Styles)
+                    {
+                        <label class="check-line"><input type="checkbox" name="style" value="@o.Id" checked="@o.Selected" /> @o.Label <small>(@o.Count)</small></label>
+                    }
+                </details>
+                <details class="fgroup"><summary>@T("Use", "Usage")</summary>
+                    @foreach (var o in Model.Uses)
+                    {
+                        <label class="check-line"><input type="checkbox" name="use" value="@o.Id" checked="@o.Selected" /> @o.Label <small>(@o.Count)</small></label>
+                    }
+                </details>
+                <details class="fgroup" open><summary>@T("Price (TND)", "Prix (TND)")</summary>
+                    <div class="price-range">
+                        <input type="number" name="minPrice" min="0" step="1" placeholder="@Model.PriceFloor.ToString("0", CultureInfo.InvariantCulture)" value="@(f.MinPrice?.ToString("0.##", CultureInfo.InvariantCulture))" aria-label="@T("Minimum price", "Prix minimum")" />
+                        <span>–</span>
+                        <input type="number" name="maxPrice" min="0" step="1" placeholder="@Model.PriceCeiling.ToString("0", CultureInfo.InvariantCulture)" value="@(f.MaxPrice?.ToString("0.##", CultureInfo.InvariantCulture))" aria-label="@T("Maximum price", "Prix maximum")" />
+                    </div>
+                </details>
+
+                <label class="check-line"><input type="checkbox" name="inStock" value="true" checked="@f.InStock" /> @T("In stock only", "Disponible uniquement")</label>
+
+                <div class="field"><label for="sort">@T("Sort by", "Trier par")</label>
+                    <select id="sort" name="sort">
+                        <option value="newest" selected="@(f.Sort == "newest")">@T("Newest", "Nouveautés")</option>
+                        <option value="price_asc" selected="@(f.Sort == "price_asc")">@T("Price: low to high", "Prix croissant")</option>
+                        <option value="price_desc" selected="@(f.Sort == "price_desc")">@T("Price: high to low", "Prix décroissant")</option>
+                        <option value="name" selected="@(f.Sort == "name")">@T("Name", "Nom")</option>
+                    </select></div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn-primary-custom">@T("Apply", "Appliquer")</button>
+                    @if (f.HasAny) { <a class="clear-link" asp-controller="Products" asp-action="Index">@T("Clear all", "Tout effacer")</a> }
+                </div>
+            </form>
+        </details>
+    </aside>
+
+    <section class="results">
+        <div class="results-head sheet">
+            <p class="note">@(f.HasAny ? T("Your selection", "Votre sélection") : T("The whole collection", "Toute la collection"))</p>
+            <h1>@T("The shop", "La boutique")</h1>
+            <p class="count">@Model.Total @(Model.Total == 1 ? T("piece", "pièce") : T("pieces", "pièces"))</p>
+            @if (!string.IsNullOrEmpty(Model.SearchNote)) { <p class="search-note">@Model.SearchNote</p> }
+            @if (chips.Count > 0)
+            {
+                <div class="chips">
+                    @foreach (var chip in chips) { <a class="chip" href="@chip.Url" title="@T("Remove this filter", "Retirer ce filtre")">@chip.Label <span aria-hidden="true">×</span></a> }
+                </div>
+            }
+        </div>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="empty-state">@T("No piece matches these filters.", "Aucune pièce ne correspond à ces filtres.") <a asp-controller="Products" asp-action="Index">@T("Clear the filters", "Effacer les filtres")</a>
+                <br /><a asp-controller="Finder" asp-action="Index">@T("Or let the Finder suggest something", "Ou laissez le Finder vous suggérer une pièce")</a></div>
+        }
+        else
+        {
+            <div class="product-grid grid-2">
+                @foreach (var product in Model.Products) { <partial name="_ProductCard" model="product" /> }
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Pages">
+                @if (f.Page > 1) { <a href="@PageUrl(f.Page - 1)">@(rtl ? "→" : "←")</a> }
+                @for (var i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == f.Page) { <span class="current">@i</span> }
+                    else { <a href="@PageUrl(i)">@i</a> }
+                }
+                @if (f.Page < Model.TotalPages) { <a href="@PageUrl(f.Page + 1)">@(rtl ? "←" : "→")</a> }
+            </nav>
+        }
+    </section>
+</div>

@@ -1,0 +1,31 @@
+@model TrailModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    var rtl = LanguageHelper.IsRtl(lang);
+}
+@if (Model.Cancelled)
+{
+    <p class="notice error">@T("This order was cancelled. Reserved pieces went back to stock.", "Cette commande a été annulée. Les pièces réservées sont revenues en stock.")</p>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(Model.From) || !string.IsNullOrWhiteSpace(Model.To))
+    {
+        <div class="journey" aria-label="@T("Delivery journey", "Trajet de livraison")">
+            <span class="place from">@(string.IsNullOrWhiteSpace(Model.From) ? T("Workshop", "Atelier") : Model.From)</span>
+            <span class="track"><span class="parcel" style="@(rtl ? "right" : "left"):@Model.Progress%"></span></span>
+            <span class="place to">@Model.To</span>
+        </div>
+    }
+    <ol class="stamps">
+        @foreach (var step in Model.Steps)
+        {
+            <li class="stamp @(step.Done ? "done" : step.Current ? "current" : "")">
+                <span class="seal-ring"><span class="seal-text">@(step.Done ? "✓" : step.Current ? "●" : "")</span></span>
+                <strong>@step.Label</strong>
+                @if (step.Date is not null) { <time>@step.Date</time> }
+            </li>
+        }
+    </ol>
+}

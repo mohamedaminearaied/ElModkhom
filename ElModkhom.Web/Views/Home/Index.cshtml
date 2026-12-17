@@ -1,0 +1,115 @@
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = "El Modkhom | " + T("Tunisian artisan ceramics", "Céramique artisanale tunisienne");
+    var products = ViewBag.Products as List<ProductCardViewModel> ?? new List<ProductCardViewModel>();
+    var tiles = ViewBag.Tiles as List<(string Slug, string Name, int Count, string? Image)> ?? new();
+    var collections = ViewBag.Collections as List<(string Slug, string Name, string? Description)> ?? new();
+    var artisans = ViewBag.Artisans as List<(int Id, string Name, string Origin)> ?? new();
+}
+<section class="hero-section">
+    <div class="hero sheet">
+        <div class="hero-copy">
+            <p class="note">@T("The Earth Collection, Tunisia", "La collection Terre, Tunisie")</p>
+            <h1>@T("The beauty of things made by hand.", "La beauté des objets faits à la main.")</h1>
+            <p>@T("Thoughtful ceramic pieces shaped with patience, inspired by the earth and the hands of Tunisian artisans.", "Des pièces en céramique façonnées avec patience, inspirées par la terre et les gestes des artisans tunisiens.")</p>
+            <div class="hero-actions">
+                <a class="btn-primary-custom" asp-controller="Products" asp-action="Index">@T("Explore the collection", "Découvrir la collection")</a>
+                <a class="btn-ghost" asp-controller="Finder" asp-action="Index">@T("Find my piece", "Trouver ma pièce")</a>
+            </div>
+        </div>
+        <figure class="hero-print">
+            <div class="print">
+                <span class="tape"></span><span class="tape"></span>
+                <div class="hero-art" role="img" aria-label="@T("A hand-painted olive branch vase", "Un vase peint à la main d'une branche d'olivier")"></div>
+            </div>
+            <figcaption class="note">@T("Shaped by hand, one piece at a time.", "Façonné à la main, pièce après pièce.")</figcaption>
+        </figure>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+</section>
+
+<section class="slips">
+    <span class="slip">@T("Handmade in Tunisia", "Fait main en Tunisie")</span>
+    <span class="slip">@T("A passport for every piece", "Un passeport pour chaque pièce")</span>
+    <span class="slip">@T("Tracked from workshop to doorstep", "Suivi de l'atelier à la porte")</span>
+</section>
+
+@if (tiles.Count > 0)
+{
+    <section class="shop-section">
+        <div class="section-heading sheet"><div><p class="note">@T("Browse by shelf", "Parcourir par rayon")</p><h2>@T("Categories", "Catégories")</h2></div></div>
+        <div class="tile-grid">
+            @foreach (var t in tiles)
+            {
+                <a class="tile" asp-controller="Products" asp-action="Index" asp-route-category="@t.Slug">
+                    <span class="tile-img">@if (!string.IsNullOrWhiteSpace(t.Image)) { <img src="@t.Image" alt="" loading="lazy" draggable="false" /> }</span>
+                    <strong>@t.Name</strong><small>@t.Count @T("pieces", "pièces")</small>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<section class="signature">
+    <div class="sheet signature-grid">
+        <div class="sig"><span class="sig-no">1</span><h3>@T("Find my piece", "Trouver ma pièce")</h3><p>@T("Answer four quick questions and see the pieces that fit your table, with the reason for each match.", "Répondez à quatre questions et découvrez les pièces qui vous correspondent, avec la raison de chaque choix.")</p><a class="btn-ghost" asp-controller="Finder" asp-action="Index">@T("Start the Finder", "Lancer le Finder")</a></div>
+        <div class="sig"><span class="sig-no">2</span><h3>@T("Gift mode", "Mode cadeau")</h3><p>@T("Tell us who it is for and the occasion. We suggest a ready-made gift set with a set discount.", "Dites-nous pour qui et quelle occasion. Nous proposons un coffret cadeau avec remise.")</p><a class="btn-ghost" asp-controller="Finder" asp-action="Gift">@T("Choose a gift", "Choisir un cadeau")</a></div>
+        <div class="sig"><span class="sig-no">3</span><h3>@T("Build a set", "Composer un coffret")</h3><p>@T("Pick 3 to 8 pieces and get 10 to 15% off the whole set, calculated live.", "Choisissez 3 à 8 pièces et obtenez 10 à 15 % de remise sur l'ensemble, calculée en direct.")</p><a class="btn-ghost" asp-controller="Sets" asp-action="Index">@T("Build my set", "Composer mon coffret")</a></div>
+        <div class="sig"><span class="sig-no">4</span><h3>@T("Piece passport", "Passeport de la pièce")</h3><p>@T("Every piece has a passport: its maker, its origin, its materials and care. Scan the QR code to open it.", "Chaque pièce a son passeport : artisan, origine, matières et entretien. Scannez le QR code pour l'ouvrir.")</p>@if (products.Count > 0) { <a class="btn-ghost" asp-controller="Passport" asp-action="Index" asp-route-id="@products[0].Id">@T("See an example", "Voir un exemple")</a> }</div>
+    </div>
+</section>
+
+<section id="shop" class="shop-section">
+    <div class="section-heading sheet">
+        <div><p class="note">@T("New in the workshop", "Nouveautés de l'atelier")</p><h2>@T("Latest pieces", "Dernières pièces")</h2></div>
+        <form asp-controller="Products" asp-action="Index" method="get" class="search-form">
+            <input name="q" placeholder="@T("Search: cup, tasse, كوب...", "Rechercher : tasse, cup, كوب...")" aria-label="@T("Search", "Rechercher")" maxlength="100" />
+            <button type="submit" aria-label="@T("Search", "Rechercher")">⌕</button>
+        </form>
+    </div>
+    @if (products.Count == 0) { <div class="empty-state">@T("No pieces yet.", "Aucune pièce pour le moment.")</div> }
+    else
+    {
+        <div class="product-grid">@foreach (var product in products) { <partial name="_ProductCard" model="product" /> }</div>
+        <p class="more-link"><a class="btn-primary-custom" asp-controller="Products" asp-action="Index">@T("See all pieces and filters", "Voir toutes les pièces et les filtres")</a></p>
+    }
+</section>
+
+@if (collections.Count > 0)
+{
+    <section class="shop-section">
+        <div class="section-heading sheet"><div><p class="note">@T("Themed shelves", "Rayons thématiques")</p><h2>@T("Collections", "Collections")</h2></div></div>
+        <div class="slips wide">
+            @foreach (var c in collections)
+            {
+                <a class="collection-slip" asp-controller="Collections" asp-action="Details" asp-route-id="@c.Slug"><strong>@c.Name</strong><span>@c.Description</span></a>
+            }
+        </div>
+    </section>
+}
+
+@if (artisans.Count > 0)
+{
+    <section class="shop-section">
+        <div class="section-heading sheet"><div><p class="note">@T("Meet the makers", "Rencontrez les artisans")</p><h2>@T("Our artisans", "Nos artisans")</h2></div><a class="btn-ghost" asp-controller="Artisans" asp-action="Index">@T("All artisans", "Tous les artisans")</a></div>
+        <div class="slips wide">
+            @foreach (var a in artisans)
+            {
+                <a class="collection-slip" asp-controller="Artisans" asp-action="Details" asp-route-id="@a.Id"><strong>@a.Name</strong><span>@a.Origin</span></a>
+            }
+        </div>
+    </section>
+}
+
+<section class="shop-section how">
+    <div class="section-heading sheet"><div><p class="note">@T("Simple and transparent", "Simple et transparent")</p><h2>@T("How ordering works", "Comment commander")</h2></div></div>
+    <ol class="how-steps">
+        <li><b>1</b><strong>@T("Choose your pieces", "Choisissez vos pièces")</strong><span>@T("Browse, filter or let the Finder guide you.", "Parcourez, filtrez ou laissez le Finder vous guider.")</span></li>
+        <li><b>2</b><strong>@T("We quote the delivery", "Nous chiffrons la livraison")</strong><span>@T("The shop calculates shipping before you pay anything.", "La boutique calcule la livraison avant tout paiement.")</span></li>
+        <li><b>3</b><strong>@T("You confirm and pay", "Vous confirmez et payez")</strong><span>@T("Check the final total, then pay by card or on delivery.", "Vérifiez le total final, puis payez par carte ou à la livraison.")</span></li>
+        <li><b>4</b><strong>@T("Follow your parcel", "Suivez votre colis")</strong><span>@T("A stamp for every step, from the workshop to your door.", "Un tampon à chaque étape, de l'atelier à votre porte.")</span></li>
+    </ol>
+</section>
+
+<section class="story-banner sheet"><div><p class="note">@T("Made slowly, made to last", "Fait lentement, fait pour durer")</p><h2>@T("Every piece carries the mark of a hand.", "Chaque pièce porte la trace de la main.")</h2><p>@T("We celebrate the makers, their techniques, and the stories behind every object.", "Nous mettons en lumière les artisans, leurs techniques et les histoires derrière chaque objet.")</p></div><div class="story-mark" aria-hidden="true">EM</div></section>

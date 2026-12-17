@@ -1,0 +1,32 @@
+@model ProductEditViewModel
+@{ ViewData["Title"] = "Create product"; }
+<div class="sheet">
+    <p class="note">Back office</p><h1>Add a product</h1>
+    <nav class="admin-nav"><a asp-action="Products">← Products</a></nav>
+    <div asp-validation-summary="All" class="notice error"></div>
+    <form asp-action="CreateProduct" method="post" enctype="multipart/form-data" class="form-grid">
+        <div class="field"><label asp-for="CategoryId">Category</label><select asp-for="CategoryId" asp-items="ViewBag.CategoryOptions"><option value="">Choose category</option></select><span asp-validation-for="CategoryId" class="field-error"></span></div>
+        <div class="field"><label asp-for="ArtisanId">Artisan</label><select asp-for="ArtisanId" asp-items="ViewBag.ArtisanOptions"><option value="">Choose artisan</option></select><span asp-validation-for="ArtisanId" class="field-error"></span></div>
+        <div class="field"><label asp-for="Price">Price (TND)</label><input asp-for="Price" type="number" step="0.01" min="0.01" /><span asp-validation-for="Price" class="field-error"></span></div>
+        <div class="field"><label asp-for="StockQuantity">Initial stock</label><input asp-for="StockQuantity" type="number" min="0" /><span asp-validation-for="StockQuantity" class="field-error"></span></div>
+        <div class="field"><label asp-for="LengthCm">Length (cm)</label><input asp-for="LengthCm" type="number" min="0" step="0.01" /></div>
+        <div class="field"><label asp-for="WidthCm">Width (cm)</label><input asp-for="WidthCm" type="number" min="0" step="0.01" /></div>
+        <div class="field"><label asp-for="HeightCm">Height (cm)</label><input asp-for="HeightCm" type="number" min="0" step="0.01" /></div>
+        <div class="field"><label asp-for="CapacityMl">Capacity (ml)</label><input asp-for="CapacityMl" type="number" min="0" /></div>
+        <div class="field"><label class="check-line"><input asp-for="IsHandmade" /> Handmade</label></div>
+        <div class="field"><label class="check-line"><input asp-for="IsCustomizable" /> Customizable</label></div>
+        <div class="field"><label class="check-line"><input asp-for="IsActive" /> Visible in the shop</label></div>
+        <div class="field"><label asp-for="NameEn">Name (English)</label><input asp-for="NameEn" /><span asp-validation-for="NameEn" class="field-error"></span></div>
+        <div class="field"><label asp-for="NameFr">Name (French)</label><input asp-for="NameFr" /><span asp-validation-for="NameFr" class="field-error"></span></div>
+        <div class="field"><label asp-for="DescriptionEn">Description (English)</label><textarea asp-for="DescriptionEn" rows="4"></textarea></div>
+        <div class="field"><label asp-for="DescriptionFr">Description (French)</label><textarea asp-for="DescriptionFr" rows="4"></textarea></div>
+        <div class="field"><label asp-for="NameAr">Name (Arabic, optional)</label><input asp-for="NameAr" dir="rtl" /></div>
+        <div class="field"><label asp-for="DescriptionAr">Description (Arabic, optional)</label><textarea asp-for="DescriptionAr" rows="4" dir="rtl"></textarea></div>
+        <div class="field wide">
+            <label asp-for="Image">Product photo (JPG, PNG or WEBP, 4 MB max)</label>
+            <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" />
+            <span asp-validation-for="Image" class="field-error"></span>
+        </div>
+        <div class="wide"><button class="btn-primary-custom" type="submit">Create product</button></div>
+    </form>
+</div>

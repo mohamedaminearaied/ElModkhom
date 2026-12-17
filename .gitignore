@@ -1,0 +1,22 @@
+# .NET build output
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# IDE / OS files
+.DS_Store
+Thumbs.db

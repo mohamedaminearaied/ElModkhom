@@ -1,0 +1,26 @@
+@model ProductCardViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    var back = Context.Request.Path.Add(Context.Request.QueryString);
+}
+<article class="product-card">
+    <form class="fav-form" asp-controller="Wishlist" asp-action="Toggle" method="post">
+        <input type="hidden" name="productId" value="@Model.Id" /><input type="hidden" name="returnUrl" value="@back" />
+        <button type="submit" class="fav @(Model.IsFavorite ? "on" : "")" aria-label="@(Model.IsFavorite ? T("Remove from favorites", "Retirer des favoris") : T("Add to favorites", "Ajouter aux favoris"))" aria-pressed="@(Model.IsFavorite ? "true" : "false")">@(Model.IsFavorite ? "♥" : "♡")</button>
+    </form>
+    <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="product-image-wrap">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl)) { <img src="@Model.ImageUrl" alt="@Model.Name" loading="lazy" draggable="false" /> }
+        else { <div class="image-placeholder"></div> }
+        @if (Model.StockQuantity <= 0) { <span class="sold-stamp">@T("Sold out", "Épuisé")</span> }
+        @if (Model.Percent > 0) { <span class="match-badge">@Model.Percent% @T("match", "compatible")</span> }
+    </a>
+    <div class="product-meta"><span>@Model.CategoryName</span><span>@T("by", "par") @Model.ArtisanName</span></div>
+    <div class="product-title-row">
+        <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+        <strong class="price-tag">@Model.Price.Tnd()</strong>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Why)) { <p class="why">@T("Why:", "Pourquoi :") @Model.Why</p> }
+    @if (Model.StockQuantity > 0 && Model.StockQuantity <= 3) { <p class="stock-note low">@L.F(lang, "Only {0} left", "Plus que {0} !", Model.StockQuantity)</p> }
+    else if (Model.StockQuantity > 3) { <p class="stock-note">@T("In stock", "Disponible")</p> }
+</article>

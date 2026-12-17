@@ -1,0 +1,13 @@
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("FAQ", "FAQ");
+}
+<section class="page-text"><div class="sheet">
+    <p class="note">@T("Quick answers", "Réponses rapides")</p><h1>@T("FAQ", "FAQ")</h1>
+    <details open><summary>@T("Why is shipping not shown at checkout?", "Pourquoi la livraison n'apparaît-elle pas à la commande ?")</summary><p>@T("Each parcel is quoted by the shop for your address. You confirm the final total before paying.", "Chaque colis est chiffré par la boutique pour votre adresse. Vous confirmez le total final avant de payer.")</p></details>
+    <details><summary>@T("Can I cancel an order?", "Puis-je annuler une commande ?")</summary><p>@T("Yes, until it is paid. The reserved pieces go back to stock.", "Oui, tant qu'elle n'est pas payée. Les pièces réservées reviennent en stock.")</p></details>
+    <details><summary>@T("What is a piece passport?", "Qu'est-ce que le passeport d'une pièce ?")</summary><p>@T("A page for each piece with its maker, origin, materials and care, plus a QR code that opens it.", "Une page pour chaque pièce avec son artisan, son origine, ses matières et son entretien, plus un QR code pour l'ouvrir.")</p></details>
+    <details><summary>@T("How do set discounts work?", "Comment fonctionnent les remises de coffret ?")</summary><p>@T("Pick 3 to 8 different pieces: 10% off for 3, 12% for 4 to 5, 15% for 6 or more.", "Choisissez 3 à 8 pièces différentes : 10 % pour 3, 12 % pour 4 à 5, 15 % pour 6 ou plus.")</p></details>
+    <details><summary>@T("Who can write a review?", "Qui peut écrire un avis ?")</summary><p>@T("Only customers whose order with the piece was delivered. Reviews appear after the shop approves them.", "Seulement les clients dont la commande contenant la pièce a été livrée. Les avis apparaissent après validation par la boutique.")</p></details>
+</div></section>

@@ -1,0 +1,1 @@
+Place README screenshots in this folder using these filenames: home.png, catalogue.png, product-details.png, finder.png, checkout.png, admin-dashboard.png. Add mobile-home.png, mobile-product.png, order-tracking.png, database-erd.png and architecture.png as desired.

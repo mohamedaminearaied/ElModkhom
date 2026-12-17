@@ -1,0 +1,42 @@
+@model SetBuilderViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Build a set", "Composer un coffret");
+}
+<section class="sets-page">
+    <div class="sheet">
+        <p class="note">@T("Your table, your choice", "Votre table, votre choix")</p>
+        <h1>@T("Build your own set", "Composez votre coffret")</h1>
+        <p class="lead">@T("Pick 3 to 8 different pieces. 3 pieces: 10% off · 4 to 5 pieces: 12% off · 6 or more: 15% off.", "Choisissez 3 à 8 pièces différentes. 3 pièces : 10 % · 4 à 5 pièces : 12 % · 6 ou plus : 15 %.")</p>
+        @if (TempData["SetError"] is string err) { <p class="notice error">@err</p> }
+    </div>
+    <form asp-controller="Sets" asp-action="Create" method="post" class="set-form" data-set-form>
+        <div class="set-groups">
+            @foreach (var (category, products) in Model.Groups)
+            {
+                <div class="sheet set-group"><h2>@category</h2>
+                    <div class="set-options">
+                        @foreach (var p in products)
+                        {
+                            <label class="set-option"><input type="checkbox" name="ids" value="@p.Id" data-price="@p.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+                                <span class="set-thumb">@if (!string.IsNullOrWhiteSpace(p.ImageUrl)) { <img src="@p.ImageUrl" alt="" loading="lazy" draggable="false" /> }</span>
+                                <span class="set-name">@p.Name</span><span class="set-price">@p.Price.Tnd()</span></label>
+                        }
+                    </div></div>
+            }
+        </div>
+        <aside class="sheet set-summary" data-set-summary data-label-tnd="TND">
+            <p class="note">@T("Your set", "Votre coffret")</p>
+            <div class="field"><label for="name">@T("Name your set", "Nommez votre coffret")</label><input id="name" name="name" maxlength="100" placeholder="@T("My breakfast set", "Mon coffret petit-déjeuner")" /></div>
+            <dl class="totals">
+                <div><dt>@T("Pieces", "Pièces")</dt><dd data-set-count>0</dd></div>
+                <div><dt>@T("Sum", "Somme")</dt><dd data-set-sum>0.00 TND</dd></div>
+                <div class="discount"><dt>@T("Discount", "Remise")</dt><dd data-set-discount>0.00 TND</dd></div>
+                <div class="grand"><dt>@T("Set price", "Prix du coffret")</dt><dd data-set-total>0.00 TND</dd></div>
+            </dl>
+            <p class="order-meta small" data-set-hint>@T("Choose at least 3 pieces.", "Choisissez au moins 3 pièces.")</p>
+            <button class="btn-primary-custom" type="submit" data-set-submit disabled>@T("Add the set to my cart", "Ajouter le coffret au panier")</button>
+        </aside>
+    </form>
+</section>

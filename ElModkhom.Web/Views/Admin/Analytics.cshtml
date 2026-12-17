@@ -1,0 +1,18 @@
+@model AnalyticsViewModel
+@{ ViewData["Title"] = "Analytics"; }
+<div class="sheet">
+    <p class="note">Last 30 days</p><h1>Analytics</h1>
+    <div class="stat-grid">
+        <div class="stat"><b>@Model.Views30</b><span>product views</span></div>
+        <div class="stat"><b>@Model.Searches30</b><span>searches</span></div>
+        <div class="stat"><b>@Model.Orders30</b><span>orders</span></div>
+        <div class="stat"><b>@Model.FinderRuns</b><span>Finder runs</span></div>
+        <div class="stat"><b>@Model.GiftRuns</b><span>Gift mode runs</span></div>
+    </div>
+    <p class="order-meta small">Visitor analytics only counts people who accepted the anonymous cookie (and signed-in accounts).</p>
+</div>
+<div class="chart-grid">
+    <div class="sheet"><h2>Top searches</h2>@if (Model.TopSearches.Count == 0) { <p class="order-meta">No data yet.</p> }<ul class="summary-lines">@foreach (var k in Model.TopSearches) { <li><span>@k.Label</span><strong>@k.Count</strong></li> }</ul></div>
+    <div class="sheet"><h2>Searches with no result</h2><p class="order-meta small">Words customers look for that you do not sell yet (or that need a synonym).</p>@if (Model.ZeroResults.Count == 0) { <p class="order-meta">None. Good.</p> }<ul class="summary-lines">@foreach (var k in Model.ZeroResults) { <li><span>@k.Label</span><strong>@k.Count</strong></li> }</ul></div>
+</div>
+<div class="sheet"><h2>Most viewed pieces</h2>@if (Model.TopViewed.Count == 0) { <p class="order-meta">No data yet.</p> }<ul class="summary-lines">@foreach (var k in Model.TopViewed) { <li><span>@k.Label</span><strong>@k.Count</strong></li> }</ul></div>

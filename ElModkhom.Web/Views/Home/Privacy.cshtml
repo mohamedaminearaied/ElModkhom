@@ -1,0 +1,10 @@
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Privacy", "Confidentialité");
+}
+<h1>@T("Privacy", "Confidentialité")</h1>
+<p>@T("We keep only what is needed to run your orders: your e-mail, your delivery details and your order history. Passwords are stored as one-way hashes and cannot be read.", "Nous ne conservons que ce qui est nécessaire à vos commandes : votre e-mail, vos informations de livraison et votre historique. Les mots de passe sont stockés sous forme de hachages irréversibles et ne peuvent pas être lus.")</p>
+<h2>@T("Cookies", "Cookies")</h2>
+<p>@T("Essential cookies keep you signed in and remember your language and your cookie choice. If you accept, one anonymous cookie (no name, no e-mail) lets us count which pieces and searches are popular. You can refuse it; the site works the same.", "Des cookies essentiels vous gardent connecté et retiennent votre langue et votre choix. Si vous acceptez, un cookie anonyme (sans nom ni e-mail) nous permet de compter les pièces et recherches populaires. Vous pouvez le refuser ; le site fonctionne de la même façon.")</p>
+<p class="order-meta small">@T("Demo text: replace it with the shop's real privacy policy.", "Texte de démonstration : à remplacer par la vraie politique de confidentialité.")</p>

@@ -1,0 +1,10 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@{
+    var lang = LanguageHelper.Current(ViewContext.HttpContext.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Access denied", "Accès refusé");
+}
+<h1>@T("Access denied", "Accès refusé")</h1>
+<p class="notice error">@T("Your account does not have permission to open this page.", "Votre compte n'a pas l'autorisation d'ouvrir cette page.")</p>
+<p><a class="back-link" href="/">@T("Back to the home page", "Retour à l'accueil")</a></p>

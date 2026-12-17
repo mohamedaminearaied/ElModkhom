@@ -1,0 +1,52 @@
+@model Order
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Order confirmed", "Commande confirmée");
+    var trail = (TrailModel)ViewBag.Trail;
+    var trackUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Track?order={Model.OrderNumber}";
+}
+<section class="confirm-page">
+    <div class="sheet ticket">
+        <div class="ticket-head">
+            <p class="note">@T("Thank you!", "Merci !")</p>
+            <h1>@T("Your order is confirmed", "Votre commande est enregistrée")</h1>
+            <p class="order-meta">@T("Order number", "Numéro de commande") <strong class="order-no">@Model.OrderNumber</strong> · @Model.CreatedAt.When()</p>
+        </div>
+
+        <div class="ticket-body">
+            <div>
+                <h2>@T("What happens next", "Et maintenant")</h2>
+                <ol class="next-steps">
+                    <li><b>1</b><span>@T("The shop calculates your shipping cost.", "La boutique calcule vos frais de livraison.")</span></li>
+                    <li><b>2</b><span>@T("You confirm the final total here.", "Vous confirmez le total final ici.")</span></li>
+                    <li><b>3</b><span>@T("You pay by card or on delivery.", "Vous payez par carte ou à la livraison.")</span></li>
+                    <li><b>4</b><span>@T("The artisan prepares and ships your pieces.", "L'artisan prépare et expédie vos pièces.")</span></li>
+                </ol>
+                <p class="order-meta small">@T("Nothing has been charged.", "Rien n'a été débité.")</p>
+            </div>
+            <div class="qr-box">
+                <div class="qr" data-qr="@trackUrl" aria-label="QR"></div>
+                <small>@T("Scan to follow this order", "Scannez pour suivre cette commande")</small>
+            </div>
+        </div>
+
+        <partial name="_StampTrail" model="trail" />
+
+        <h2>@T("Your pieces", "Vos pièces")</h2>
+        <ul class="summary-lines">
+            @foreach (var item in Model.Items) { <li><span>@item.Quantity × @item.ProductNameSnapshot</span><strong>@item.LineTotal.Tnd()</strong></li> }
+        </ul>
+        <dl class="totals">
+            <div><dt>@T("Subtotal", "Sous-total")</dt><dd>@Model.Subtotal.Tnd()</dd></div>
+            @if (Model.DiscountAmount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.DiscountAmount.Tnd()</dd></div> }
+            @if (Model.GiftPackagingCost > 0) { <div><dt>@T("Gift packaging", "Emballage cadeau")</dt><dd>@Model.GiftPackagingCost.Tnd()</dd></div> }
+            <div><dt>@T("Shipping", "Livraison")</dt><dd>@T("to be quoted", "à chiffrer")</dd></div>
+            <div class="grand"><dt>@T("Total so far", "Total actuel")</dt><dd>@Model.TotalAmount.Tnd()</dd></div>
+        </dl>
+        <p class="ticket-actions">
+            <a class="btn-primary-custom" asp-action="Details" asp-route-id="@Model.Id">@T("Track my order", "Suivre ma commande")</a>
+            <button type="button" class="btn-ghost" data-print>@T("Print", "Imprimer")</button>
+        </p>
+    </div>
+</section>

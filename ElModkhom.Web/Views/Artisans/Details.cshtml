@@ -1,0 +1,16 @@
+@model ArtisanCardViewModel
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = Model.Name;
+}
+<section class="shop-section artisans-page">
+    <div class="sheet artisan-head">
+        <p class="note">@Model.Origin</p><h1>@Model.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Biography)) { <p class="lead">@Model.Biography</p> }
+        @if (!string.IsNullOrWhiteSpace(Model.Techniques)) { <p><strong>@T("Technique", "Technique") :</strong> @Model.Techniques</p> }
+        <p class="order-meta small">@T("Demo profile: the real maker's story will replace this text.", "Profil de démonstration : l'histoire réelle de l'artisan remplacera ce texte.")</p>
+    </div>
+    <div class="section-heading sheet results-title"><div><p class="note">@T("Made by this workshop", "Créées par cet atelier")</p><h2>@T("Pieces", "Pièces")</h2></div></div>
+    <div class="product-grid">@foreach (var product in Model.Products) { <partial name="_ProductCard" model="product" /> }</div>
+</section>

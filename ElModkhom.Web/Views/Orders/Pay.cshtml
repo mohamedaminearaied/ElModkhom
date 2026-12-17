@@ -1,0 +1,43 @@
+@model Order
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    ViewData["Title"] = T("Payment", "Paiement");
+    var rtl = LanguageHelper.IsRtl(lang);
+}
+<section class="checkout-page">
+    <div class="sheet checkout-form-sheet">
+        <p class="note">@Model.OrderNumber</p>
+        <h1>@T("Payment", "Paiement")</h1>
+        @if (TempData["OrderError"] is string err) { <p class="notice error">@err</p> }
+        <p class="notice">@T("Simulated payment gateway: no card number is asked for or stored. A real gateway can be connected later.", "Passerelle de paiement simulée : aucun numéro de carte n'est demandé ni conservé. Une vraie passerelle pourra être branchée plus tard.")</p>
+
+        <div class="pay-options">
+            <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="pay-card">
+                <input type="hidden" name="method" value="@PaymentMethods.Card" />
+                <h2>@T("Card (simulation)", "Carte bancaire (simulation)")</h2>
+                <p>@T("Pay", "Payer") @Model.TotalAmount.Tnd()</p>
+                <button class="btn-primary-custom" type="submit" name="outcome" value="success">@T("Pay now", "Payer maintenant")</button>
+                <button class="mini-button" type="submit" name="outcome" value="fail">@T("Test a declined payment", "Tester un paiement refusé")</button>
+            </form>
+            <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="pay-card">
+                <input type="hidden" name="method" value="@PaymentMethods.CashOnDelivery" />
+                <h2>@T("Cash on delivery", "Paiement à la livraison")</h2>
+                <p>@T("You pay when the parcel arrives.", "Vous payez à la réception du colis.")</p>
+                <button class="btn-primary-custom" type="submit">@T("Choose cash on delivery", "Choisir le paiement à la livraison")</button>
+            </form>
+        </div>
+        <p><a class="back-link" asp-action="Details" asp-route-id="@Model.Id">@(rtl ? "→" : "←") @T("Back to my order", "Retour à ma commande")</a></p>
+    </div>
+    <aside class="sheet checkout-summary">
+        <p class="note">@T("Your order", "Votre commande")</p>
+        <ul class="summary-lines">
+            @foreach (var item in Model.Items) { <li><span>@item.Quantity × @item.ProductNameSnapshot</span><strong>@item.LineTotal.Tnd()</strong></li> }
+        </ul>
+        <dl class="totals">
+            @if (Model.DiscountAmount > 0) { <div class="discount"><dt>@T("Set discount", "Remise coffret")</dt><dd>− @Model.DiscountAmount.Tnd()</dd></div> }
+            <div><dt>@T("Shipping", "Livraison")</dt><dd>@Model.ShippingCost.Tnd()</dd></div>
+            <div class="grand"><dt>@T("Total", "Total")</dt><dd>@Model.TotalAmount.Tnd()</dd></div>
+        </dl>
+    </aside>
+</section>

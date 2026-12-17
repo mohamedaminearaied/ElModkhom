@@ -1,0 +1,7 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@{ var lang = LanguageHelper.Current(Context.Request); string T(string en, string fr) => L.T(lang, en, fr); }
+@if (SignInManager.IsSignedIn(User))
+{
+    <form class="logout-form" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post"><button type="submit" class="logout-link">@T("Sign out", "Se déconnecter")</button></form>
+}

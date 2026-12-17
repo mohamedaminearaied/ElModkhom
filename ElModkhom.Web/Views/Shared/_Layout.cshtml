@@ -1,0 +1,113 @@
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using ElModkhom.Web.Data
+@inject SignInManager<IdentityUser> SignInManager
+@inject ApplicationDbContext Db
+@{
+    var lang = LanguageHelper.Current(Context.Request);
+    string T(string en, string fr) => L.T(lang, en, fr);
+    var rtl = LanguageHelper.IsRtl(lang);
+    var returnUrl = Context.Request.Path.Add(Context.Request.QueryString);
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var wrapInSheet = ViewContext.RouteData.Values.ContainsKey("page") || action == "Privacy" || action == "Error";
+    var signedIn = SignInManager.IsSignedIn(User);
+    var cartCount = 0;
+    var wishCount = 0;
+    if (signedIn)
+    {
+        try
+        {
+            var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            cartCount = await Db.CartItems.Where(i => i.Cart.UserId == uid).SumAsync(i => i.Quantity);
+            wishCount = await Db.WishlistItems.CountAsync(w => w.Wishlist.UserId == uid);
+        }
+        catch { cartCount = 0; wishCount = 0; }
+    }
+}
+<!DOCTYPE html>
+<html lang="@lang" dir="@(rtl ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · El Modkhom</title>
+    <link rel="icon" type="image/png" href="~/images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Naskh+Arabic:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(rtl ? "is-rtl" : "")">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="rough" x="-3%" y="-3%" width="106%" height="106%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="a" />
+        <feDisplacementMap in="SourceGraphic" in2="a" scale="6" xChannelSelector="R" yChannelSelector="G" result="b" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="2" result="c" />
+        <feDisplacementMap in="b" in2="c" scale="2.5" xChannelSelector="G" yChannelSelector="R" />
+    </filter>
+</svg>
+<a class="skip-link" href="#main">@T("Skip to content", "Aller au contenu")</a>
+<header class="site-header"><div class="nav-shell">
+    <a class="brand has-logo" asp-controller="Home" asp-action="Index"><img class="brand-logo" src="~/images/logo.png" alt="El Modkhom, artisanat tunisien" /></a>
+    <nav class="main-nav" aria-label="Main">
+        <a asp-controller="Products" asp-action="Index">@T("Shop", "Boutique")</a>
+        <a asp-controller="Finder" asp-action="Index">@T("Find my piece", "Trouver ma pièce")</a>
+        <a asp-controller="Finder" asp-action="Gift">@T("Gift mode", "Mode cadeau")</a>
+        <a asp-controller="Sets" asp-action="Index">@T("Build a set", "Composer un coffret")</a>
+        <a asp-controller="Artisans" asp-action="Index">@T("Artisans", "Artisans")</a>
+    </nav>
+    <div class="nav-account">
+        <a class="icon-link" asp-controller="Track" asp-action="Index">@T("Track", "Suivi")</a>
+        @if (signedIn)
+        {
+            <a class="icon-link" asp-controller="Wishlist" asp-action="Index" aria-label="@T("Favorites", "Favoris")">♡@if (wishCount > 0) { <span class="cart-count">@wishCount</span> }</a>
+            <a class="icon-link" asp-controller="Orders" asp-action="Index">@T("My orders", "Mes commandes")</a>
+        }
+        <a class="icon-link" asp-controller="Cart" asp-action="Index">@T("Cart", "Panier")@if (cartCount > 0) { <span class="cart-count">@cartCount</span> }</a>
+        @if (User.IsInRole("Admin")) { <a class="icon-link" asp-controller="Admin" asp-action="Index">Admin</a> }
+        @if (!signedIn)
+        {
+            <a class="icon-link" href="/Identity/Account/Login">@T("Sign in", "Se connecter")</a>
+            <a class="icon-link" href="/Identity/Account/Register">@T("Create account", "Créer un compte")</a>
+        }
+        <span class="language-links">
+            <a class="@(lang == "en" ? "active" : "")" asp-controller="Home" asp-action="SetLanguage" asp-route-culture="en" asp-route-returnUrl="@returnUrl">EN</a>
+            <a class="@(lang == "fr" ? "active" : "")" asp-controller="Home" asp-action="SetLanguage" asp-route-culture="fr" asp-route-returnUrl="@returnUrl">FR</a>
+            <a class="@(lang == "ar" ? "active" : "")" asp-controller="Home" asp-action="SetLanguage" asp-route-culture="ar" asp-route-returnUrl="@returnUrl">عربي</a>
+        </span>
+        <partial name="_LoginPartial" />
+    </div>
+</div></header>
+<main id="main">
+@if (wrapInSheet)
+{
+    <div class="sheet-page"><div class="sheet">@RenderBody()</div></div>
+}
+else
+{
+    @RenderBody()
+}
+</main>
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div><div class="footer-brand">El Modkhom</div><p>@T("Handmade with intention. Rooted in Tunisia.", "Fait main avec intention. Enraciné en Tunisie.")</p></div>
+        <nav aria-label="Footer"><a asp-controller="Pages" asp-action="About">@T("Our story", "Notre histoire")</a><a asp-controller="Pages" asp-action="Delivery">@T("Delivery & care", "Livraison et entretien")</a><a asp-controller="Pages" asp-action="Faq">@T("FAQ", "FAQ")</a><a asp-controller="Track" asp-action="Index">@T("Track an order", "Suivre une commande")</a><a asp-controller="Home" asp-action="Privacy">@T("Privacy", "Confidentialité")</a></nav>
+    </div>
+    <span>© @DateTime.Now.Year El Modkhom</span>
+</footer>
+@if (!Visitor.HasChosen(Context.Request))
+{
+    <aside class="consent" role="dialog" aria-label="@T("Cookies", "Cookies")">
+        <p>@T("We use essential cookies to keep you signed in and remember your language. With your permission, one anonymous cookie also helps us see which pieces and searches are popular.", "Nous utilisons des cookies essentiels pour vous garder connecté et retenir votre langue. Avec votre accord, un cookie anonyme nous aide aussi à voir quelles pièces et recherches sont populaires.")</p>
+        <form asp-controller="Home" asp-action="Consent" method="post">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="btn-primary-custom" type="submit" name="choice" value="accept">@T("Accept", "Accepter")</button>
+            <button class="mini-button" type="submit" name="choice" value="decline">@T("Only essential", "Essentiels uniquement")</button>
+        </form>
+    </aside>
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/lib/qrcode/qrcode.js"></script><script src="~/js/ui.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body></html>

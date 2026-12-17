@@ -1,0 +1,80 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="sheet">
+    <div class="dash-head">
+        <div><p class="note">Back office</p><h1>Dashboard</h1></div>
+        <div class="health @(Model.DatabaseUp ? "up" : "down")" role="status">
+            <strong>Database: @(Model.DatabaseUp ? "reachable" : "UNREACHABLE")</strong>
+            @if (Model.DatabaseUp) { <span>migration: @(Model.LastMigration ?? "none") · pending: @Model.PendingMigrations</span> }
+            <span>@Model.CheckedAtUtc.When()</span>
+        </div>
+    </div>
+
+    <div class="queue">
+        <a class="queue-item @(Model.QueueQuote > 0 ? "hot" : "")" asp-action="Orders" asp-route-status="@OrderStatus.AwaitingShippingQuote"><b>@Model.QueueQuote</b><span>orders waiting for a shipping quote</span></a>
+        <a class="queue-item @(Model.QueuePrepare > 0 ? "hot" : "")" asp-action="Orders" asp-route-status="@OrderStatus.Processing"><b>@Model.QueuePrepare</b><span>orders to prepare and ship</span></a>
+        <a class="queue-item" asp-action="Orders" asp-route-status="@OrderStatus.Shipped"><b>@Model.QueueShipped</b><span>parcels on their way</span></a>
+        <a class="queue-item @(Model.PendingReviews > 0 ? "hot" : "")" asp-action="Reviews"><b>@Model.PendingReviews</b><span>reviews to moderate</span></a>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat"><b>@Model.Revenue.Tnd()</b><span>paid revenue</span></div>
+        <div class="stat"><b>@Model.OrdersTotal</b><span>orders</span></div>
+        <div class="stat"><b>@Model.AverageOrder.Tnd()</b><span>average paid order</span></div>
+        <div class="stat"><b>@Model.Customers</b><span>accounts</span></div>
+        <div class="stat"><b>@Model.ProductsActive</b><span>active products</span></div>
+        <div class="stat @(Model.OutOfStock > 0 ? "warn" : "")"><b>@Model.OutOfStock</b><span>sold out</span></div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="sheet"><h2>Paid revenue, last 14 days (TND)</h2>@SvgCharts.Bars(Model.RevenueByDay, "Paid revenue per day")</div>
+    <div class="sheet"><h2>Orders placed, last 14 days</h2>@SvgCharts.Bars(Model.OrdersByDay, "Orders per day")</div>
+</div>
+
+<div class="chart-grid">
+    <div class="sheet"><h2>Orders by status</h2>
+        <div class="donut-wrap">
+            @SvgCharts.Donut(OrderStatus.All.Select(s => (OrderStatus.Label(s, "en"), Model.OrdersByStatus.GetValueOrDefault(s))).ToList(), Model.OrdersTotal.ToString(), "Orders by status")
+            <ul class="legend">
+                @for (var i = 0; i < OrderStatus.All.Length; i++)
+                {
+                    var s = OrderStatus.All[i];
+                    <li><i class="dot c@(i % 7)"></i><a asp-action="Orders" asp-route-status="@s">@OrderStatus.Label(s, "en")</a><b>@Model.OrdersByStatus.GetValueOrDefault(s)</b></li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="sheet"><h2>Best sellers</h2>
+        @if (Model.TopSold.Count == 0) { <p class="order-meta">No sales yet.</p> }
+        <ul class="summary-lines">@foreach (var k in Model.TopSold) { <li><span>@k.Label</span><strong>@k.Count</strong></li> }</ul>
+        <h2 class="sub">Low stock (3 or fewer)</h2>
+        @if (Model.LowStock.Count == 0) { <p class="order-meta">Everything is well stocked.</p> }
+        <ul class="summary-lines">@foreach (var p in Model.LowStock) { <li><span><a asp-action="EditProduct" asp-route-id="@p.Id">@p.Name</a></span><strong class="@(p.Stock == 0 ? "low" : "")">@p.Stock</strong></li> }</ul>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="sheet"><h2>Recent orders</h2>
+        <div class="table-wrap"><table class="table-paper">
+            <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var o in Model.RecentOrders)
+            {
+                <tr><td><strong>@o.OrderNumber</strong></td><td>@o.ShippingFullName</td><td>@o.TotalAmount.Tnd()</td>
+                    <td><span class="badge-status s-@o.Status">@OrderStatus.Label(o.Status, "en")</span></td>
+                    <td><a class="table-link" asp-action="OrderDetails" asp-route-id="@o.Id">Open</a></td></tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+    <div class="sheet"><h2>Live activity</h2>
+        @if (Model.Activity.Count == 0) { <p class="order-meta">Nothing yet.</p> }
+        <ul class="timeline">
+            @foreach (var a in Model.Activity)
+            {
+                <li><time>@a.At.When()</time><strong>@a.Text</strong> <a class="table-link" asp-action="OrderDetails" asp-route-id="@a.OrderId">@a.OrderNumber</a></li>
+            }
+        </ul>
+    </div>
+</div>
